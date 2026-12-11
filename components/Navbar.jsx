@@ -240,7 +240,7 @@ export default function Navbar() {
         {link.name}
 
         <span
-          className={`absolute -bottom-1 left-0 h-[2px] rounded-full bg-[#01bb88] transition-all duration-300 ${
+          className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-[#01bb88] transition-all duration-300 ${
             isActive ? 'w-full' : 'w-0 group-hover:w-full'
           }`}
         />
@@ -260,7 +260,7 @@ export default function Navbar() {
         transition={{ duration: 0.6 }}
         className={`fixed inset-x-0 top-0 z-50 px-5 transition-all duration-300 md:px-10 lg:px-16 ${
           scrolled
-            ? 'border-b border-white/[0.06] bg-[#090D0B]/90 py-4 shadow-lg shadow-black/10 backdrop-blur-xl'
+            ? 'border-b border-white/6 bg-[#090D0B]/90 py-4 shadow-lg shadow-black/10 backdrop-blur-xl'
             : 'bg-transparent py-6'
         }`}
       >
@@ -289,7 +289,7 @@ export default function Navbar() {
             className={`group hidden items-center gap-3 rounded-full border px-5 py-3 text-xs font-semibold transition-all duration-300 lg:flex ${
               activeSection === 'contact'
                 ? 'border-[#01bb88] bg-[#01bb88] text-[#06130E]'
-                : 'border-[#01bb88]/40 bg-[#01bb88]/[0.08] text-[#01bb88] hover:border-[#01bb88] hover:bg-[#01bb88] hover:text-[#06130E]'
+                : 'border-[#01bb88]/40 bg-[#01bb88]/8 text-[#01bb88] hover:border-[#01bb88] hover:bg-[#01bb88] hover:text-[#06130E]'
             }`}
           >
             Get in Touch
@@ -306,7 +306,7 @@ export default function Navbar() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
-            className="relative z-50 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white transition-colors hover:border-[#01bb88]/50 hover:text-[#01bb88] lg:hidden"
+            className="relative z-50 flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/4 text-white transition-colors hover:border-[#01bb88]/50 hover:text-[#01bb88] lg:hidden"
           >
             {menuOpen ? <FiX size={21} /> : <FiMenu size={21} />}
           </button>
@@ -370,7 +370,7 @@ export default function Navbar() {
             exit={{ opacity: 0, x: 25, scale: 0.9 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             aria-label="Mobile section navigation"
-            className="fixed right-3 top-1/2 z-40 -translate-y-1/2 rounded-full border border-white/[0.08] bg-[#111915]/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl lg:hidden"
+            className="fixed right-3 top-1/2 z-40 -translate-y-1/2 rounded-full border border-white/8 bg-[#111915]/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl lg:hidden"
           >
             <div className="flex flex-col gap-2">
               {mobileLinks.map((link) => {
