@@ -216,7 +216,7 @@ export default function NewProjectPage() {
       payload.append("status", form.status);
 
       // Append actual image file.
-      if (coverImage) {
+      if (coverImage instanceof File) {
         payload.append("cover_image", coverImage);
       }
 
@@ -231,7 +231,11 @@ export default function NewProjectPage() {
         coverImage: coverImage?.name || null,
       });
 
-      await api.post("/api/admin/projects/", payload);
+      await api.post("/api/admin/projects/", payload, {
+        headers: {
+          "Content-Type": undefined,
+        },
+      });
 
       router.push("/admin/projects");
       router.refresh();
