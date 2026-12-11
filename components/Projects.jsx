@@ -129,7 +129,7 @@ export default function Projects() {
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div key={item} className="animate-pulse">
-                <div className="mb-5 aspect-[16/10] rounded-2xl bg-[#111915]" />
+                <div className="mb-5 aspect-16/10 rounded-2xl bg-[#111915]" />
                 <div className="mb-4 h-4 w-1/3 rounded bg-[#111915]" />
                 <div className="mb-3 h-7 w-2/3 rounded bg-[#111915]" />
                 <div className="h-4 w-full rounded bg-[#111915]" />
@@ -178,7 +178,7 @@ export default function Projects() {
                         className="group"
                       >
                         {/* Project image */}
-                        <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111915]">
+                        <div className="relative mb-5 aspect-16/10 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111915]">
 
                           {/* Image fallback */}
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -210,7 +210,7 @@ export default function Projects() {
                             />
                           )}
 
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090D0B]/60 via-transparent to-transparent" />
+                          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#090D0B]/60 via-transparent to-transparent" />
 
                           <div className="absolute left-5 top-5">
                             <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-white/80 backdrop-blur-md">
@@ -286,7 +286,7 @@ export default function Projects() {
                           {technologies.map((tech) => (
                             <span
                               key={tech.id || tech.name}
-                              className="rounded-full border border-white/[0.08] px-3 py-1.5 text-[10px] text-[#a4ada7] sm:text-xs"
+                              className="rounded-full border border-white/8 px-3 py-1.5 text-[10px] text-[#a4ada7] sm:text-xs"
                             >
                               {tech.name}
                             </span>
