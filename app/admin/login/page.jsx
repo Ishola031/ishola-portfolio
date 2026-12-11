@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {FiArrowLeft, FiEye, FiEyeOff, FiLock, FiMail, FiShield,} from "react-icons/fi";
-import api from "../../lib/api";
+// import api from "../../lib/api";
 
 const getLoginError = (data) => {
   if (!data) {
@@ -53,6 +53,7 @@ export default function AdminLogin() {
     return match ? decodeURIComponent(match[1]) : "";
   };
 
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -65,42 +66,38 @@ export default function AdminLogin() {
     try {
       setLoading(true);
 
-      // Obtain the CSRF cookie from Django.
-      await api.get("/api/auth/csrf/");
-
-      const csrfToken = getCsrfToken();
-
-      // Authenticate with Django.
-      await api.post("/api/auth/login/",
-        {
+      const response = await fetch("/api/admin/login/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({
           email: email.trim(),
           password,
-        },
-        {
-          headers: csrfToken
-            ? { "X-CSRFToken": csrfToken }
-            : {},
-        }
-      );
+        }),
+      });
 
-      // Django sets the HTTP-only authentication cookies.
-      router.replace("/admin/dashboard");
-    } catch (err) {
-      console.error("Login error:", err.response?.data || err);
+      const data = await response.json().catch(() => ({}));
 
-      if (err.response?.data) {
-        setError(getLoginError(err.response.data));
-      } else if (err.request) {
-        setError(
-          "Unable to connect to the server. Please try again."
-        );
-      } else {
-        setError("Something went wrong. Please try again.");
+      if (!response.ok) {
+        setError(getLoginError(data));
+        return;
       }
+
+      // The Vercel-domain HttpOnly cookies are now set.
+      const next = new URLSearchParams(window.location.search).get("next");
+
+      router.replace(next || "/admin/dashboard");
+      router.refresh();
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Unable to connect to the server. Please try again.");
     } finally {
       setLoading(false);
     }
   };
+
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090D0B] px-5 py-12 text-white">
