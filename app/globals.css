@@ -3,11 +3,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 100px;
 }
 
 body {
   background: #090d0b;
   color: white;
+  overflow-x: hidden;
 }
 
 ::selection {

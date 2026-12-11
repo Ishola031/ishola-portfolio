@@ -178,11 +178,23 @@ export default function Navbar() {
   // ==========================================
   // NAVIGATION HANDLER
   // ==========================================
-
   const handleNavigation = (id) => {
     setActiveSection(id);
     setMenuOpen(false);
     setShowMobileNav(false);
+
+    requestAnimationFrame(() => {
+      const section = document.getElementById(id);
+
+      if (section) {
+        section.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+
+        window.history.replaceState(null, '', `#${id}`);
+      }
+    });
   };
 
   // ==========================================
