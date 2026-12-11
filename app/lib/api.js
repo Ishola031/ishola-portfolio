@@ -12,48 +12,45 @@ const api = axios.create({
   },
 });
 
-// Read the CSRF token from the browser cookie.
-function getCSRFToken() {
-  if (typeof document === "undefined") return null;
-
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("csrftoken="));
-
-  return cookie ? decodeURIComponent(cookie.split("=")[1]) : null;
-}
-
-// Obtain a CSRF cookie before making unsafe requests.
+// Store the CSRF token in memory.
+let csrfToken = null;
 let csrfRequest = null;
 
+// Obtain the CSRF token from Django.
 async function ensureCSRFToken() {
-  if (getCSRFToken()) return;
+  if (csrfToken) return csrfToken;
 
   if (!csrfRequest) {
     csrfRequest = api
       .get("/api/auth/csrf/")
+      .then((response) => {
+        csrfToken = response.data.csrfToken;
+
+        if (!csrfToken) {
+          throw new Error("Django did not return a CSRF token.");
+        }
+
+        return csrfToken;
+      })
       .finally(() => {
         csrfRequest = null;
       });
   }
 
-  await csrfRequest;
+  return csrfRequest;
 }
 
-// Attach CSRF token to POST, PUT, PATCH and DELETE.
+// Attach CSRF token to unsafe requests.
 api.interceptors.request.use(async (config) => {
   const method = (config.method || "get").toLowerCase();
 
   const unsafeMethods = ["post", "put", "patch", "delete"];
 
   if (unsafeMethods.includes(method)) {
-    await ensureCSRFToken();
+    const token = await ensureCSRFToken();
 
-    const csrfToken = getCSRFToken();
-
-    if (csrfToken) {
-      config.headers["X-CSRFToken"] = csrfToken;
-    }
+    config.headers = config.headers || {};
+    config.headers["X-CSRFToken"] = token;
   }
 
   return config;
@@ -75,6 +72,7 @@ function processQueue(error = null) {
   failedQueue = [];
 }
 
+// Handle expired access tokens.
 api.interceptors.response.use(
   (response) => response,
 
@@ -114,9 +112,11 @@ api.interceptors.response.use(
       await api.post("/api/auth/token/refresh/");
 
       processQueue();
+
       return api(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError);
+
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
