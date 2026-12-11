@@ -14,6 +14,10 @@ import {
   FiMail,
 } from 'react-icons/fi';
 
+// ==========================================
+// NAVIGATION LINKS
+// ==========================================
+
 const navLinks = [
   { name: 'Home', href: '#home', id: 'home' },
   { name: 'About', href: '#about', id: 'about' },
@@ -32,7 +36,28 @@ const mobileLinks = [
   { name: 'Contact', href: '#contact', id: 'contact', icon: FiMail },
 ];
 
-const allSections = [...navLinks.map((link) => link.id), 'contact'];
+const allSections = [
+  ...navLinks.map((link) => link.id),
+  'contact',
+];
+
+// ==========================================
+// FIND THE VISIBLE SECTION
+// ==========================================
+
+const getVisibleSection = (id) => {
+  if (typeof document === 'undefined') return null;
+
+  return [...document.querySelectorAll('main section[id]')].find(
+    (section) =>
+      section.id === id &&
+      section.getBoundingClientRect().height > 0
+  ) || null;
+};
+
+// ==========================================
+// NAVBAR COMPONENT
+// ==========================================
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState('home');
@@ -67,7 +92,7 @@ export default function Navbar() {
       let closestDistance = Infinity;
 
       allSections.forEach((id) => {
-        const section = document.getElementById(id);
+        const section = getVisibleSection(id);
 
         if (!section) return;
 
@@ -76,7 +101,10 @@ export default function Navbar() {
         if (rect.top <= marker && rect.bottom > marker) {
           currentSection = id;
           closestDistance = 0;
-        } else if (closestDistance !== 0 && rect.top <= marker) {
+        } else if (
+          closestDistance !== 0 &&
+          rect.top <= marker
+        ) {
           const distance = marker - rect.bottom;
 
           if (distance < closestDistance) {
@@ -119,11 +147,12 @@ export default function Navbar() {
     let hideTimer;
 
     const handleMobileScroll = () => {
-      const homeSection = document.getElementById('home');
+      const homeSection = getVisibleSection('home');
 
       // Hide navigation while viewing the Hero section
       if (homeSection) {
-        const heroBottom = homeSection.getBoundingClientRect().bottom;
+        const heroBottom =
+          homeSection.getBoundingClientRect().bottom;
 
         if (heroBottom > window.innerHeight * 0.5) {
           setShowMobileNav(false);
@@ -132,7 +161,7 @@ export default function Navbar() {
         }
       }
 
-      // Do not show the side navigation while menu is open
+      // Hide navigation while the full-screen menu is open
       if (menuOpen) {
         setShowMobileNav(false);
         clearTimeout(hideTimer);
@@ -154,7 +183,6 @@ export default function Navbar() {
       passive: true,
     });
 
-    // Initial visibility check
     handleMobileScroll();
 
     return () => {
@@ -178,23 +206,23 @@ export default function Navbar() {
   // ==========================================
   // NAVIGATION HANDLER
   // ==========================================
+
   const handleNavigation = (id) => {
     setActiveSection(id);
     setMenuOpen(false);
     setShowMobileNav(false);
 
-    requestAnimationFrame(() => {
-      const section = document.getElementById(id);
+    const section = getVisibleSection(id);
 
-      if (section) {
-        section.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+    if (!section) return;
 
-        window.history.replaceState(null, '', `#${id}`);
-      }
+    section.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
     });
+
+    // Update URL without triggering native anchor navigation
+    window.history.replaceState(null, '', `#${id}`);
   };
 
   // ==========================================
@@ -209,12 +237,17 @@ export default function Navbar() {
         <motion.a
           key={link.id}
           href={link.href}
-          onClick={() => handleNavigation(link.id)}
+          onClick={(event) => {
+            event.preventDefault();
+            handleNavigation(link.id);
+          }}
           initial={{ opacity: 0, x: -15 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: index * 0.05 }}
           className={`flex items-center justify-between border-b border-white/[0.07] py-4 text-2xl font-medium ${
-            isActive ? 'text-[#01bb88]' : 'text-[#D5DBD7]'
+            isActive
+              ? 'text-[#01bb88]'
+              : 'text-[#D5DBD7]'
           }`}
         >
           {link.name}
@@ -230,7 +263,10 @@ export default function Navbar() {
       <a
         key={link.id}
         href={link.href}
-        onClick={() => handleNavigation(link.id)}
+        onClick={(event) => {
+          event.preventDefault();
+          handleNavigation(link.id);
+        }}
         className={`group relative py-2 text-[13px] font-medium transition-colors duration-300 ${
           isActive
             ? 'text-[#01bb88]'
@@ -241,12 +277,27 @@ export default function Navbar() {
 
         <span
           className={`absolute -bottom-1 left-0 h-0.5 rounded-full bg-[#01bb88] transition-all duration-300 ${
-            isActive ? 'w-full' : 'w-0 group-hover:w-full'
+            isActive
+              ? 'w-full'
+              : 'w-0 group-hover:w-full'
           }`}
         />
       </a>
     );
   };
+
+  // ==========================================
+  // REUSABLE CONTACT NAVIGATION
+  // ==========================================
+
+  const handleContactNavigation = (event) => {
+    event.preventDefault();
+    handleNavigation('contact');
+  };
+
+  // ==========================================
+  // RENDER
+  // ==========================================
 
   return (
     <>
@@ -269,7 +320,10 @@ export default function Navbar() {
           {/* Logo */}
           <a
             href="#home"
-            onClick={() => handleNavigation('home')}
+            onClick={(event) => {
+              event.preventDefault();
+              handleNavigation('home');
+            }}
             className="relative z-50 text-2xl font-bold tracking-tighter text-white"
           >
             ishola<span className="text-[#01bb88]">.</span>
@@ -285,7 +339,7 @@ export default function Navbar() {
           {/* Desktop Contact Button */}
           <a
             href="#contact"
-            onClick={() => handleNavigation('contact')}
+            onClick={handleContactNavigation}
             className={`group hidden items-center gap-3 rounded-full border px-5 py-3 text-xs font-semibold transition-all duration-300 lg:flex ${
               activeSection === 'contact'
                 ? 'border-[#01bb88] bg-[#01bb88] text-[#06130E]'
@@ -340,7 +394,7 @@ export default function Navbar() {
 
             <a
               href="#contact"
-              onClick={() => handleNavigation('contact')}
+              onClick={handleContactNavigation}
               className={`flex items-center justify-between rounded-xl px-6 py-5 text-sm font-semibold transition-all duration-300 ${
                 activeSection === 'contact'
                   ? 'bg-white text-[#06130E]'
@@ -381,7 +435,10 @@ export default function Navbar() {
                   <a
                     key={link.id}
                     href={link.href}
-                    onClick={() => handleNavigation(link.id)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      handleNavigation(link.id);
+                    }}
                     aria-label={link.name}
                     title={link.name}
                     aria-current={isActive ? 'location' : undefined}

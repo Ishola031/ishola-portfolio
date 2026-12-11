@@ -35,11 +35,11 @@ const codeLines = [
 
 function CreativeWorkspace() {
   return (
-    <div className="relative mx-auto w-full max-w-[540px]">
+    <div className="relative mx-auto w-full max-w-135">
 
       {/* Background decorative circles */}
-      <div className="absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#01bb88]/10" />
-      <div className="absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#01bb88]/10" />
+      <div className="absolute left-1/2 top-1/2 h-90 w-90 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#01bb88]/10" />
+      <div className="absolute left-1/2 top-1/2 h-70 w-70 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#01bb88]/10" />
 
       {/* Background glow */}
       <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#01bb88]/10 blur-[100px]" />
@@ -52,7 +52,7 @@ function CreativeWorkspace() {
         className="relative z-10 w-[88%] overflow-hidden rounded-2xl border border-white/10 bg-[#111713] shadow-2xl shadow-black/50"
       >
         {/* Editor header */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#151d18] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/8 bg-[#151d18] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff6259]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd44]" />
@@ -98,7 +98,7 @@ function CreativeWorkspace() {
         </div>
 
         {/* Editor footer */}
-        <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3 text-[10px] text-gray-500">
+        <div className="flex items-center justify-between border-t border-white/8 px-5 py-3 text-[10px] text-gray-500">
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#01bb88]" />
             Ready to build
@@ -124,10 +124,10 @@ function CreativeWorkspace() {
         </div>
 
         {/* Poster design */}
-        <div className="relative aspect-[4/5] overflow-hidden bg-[#e8e6dc] p-4 sm:p-5">
+        <div className="relative aspect-4/5 overflow-hidden bg-[#e8e6dc] p-4 sm:p-5">
           <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#01bb88]" />
 
-          <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full border-[18px] border-[#151b19]" />
+          <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full border-18 border-[#151b19]" />
 
           <div className="relative z-10 flex h-full flex-col justify-between">
             <div>
@@ -145,7 +145,7 @@ function CreativeWorkspace() {
             </div>
 
             <div className="flex items-end justify-between">
-              <p className="max-w-[100px] text-[8px] font-medium leading-4 text-[#171b20]">
+              <p className="max-w-25 text-[8px] font-medium leading-4 text-[#171b20]">
                 IDEAS INTO VISUAL EXPERIENCES.
               </p>
 
