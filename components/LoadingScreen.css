@@ -1,0 +1,146 @@
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090d0b;
+  color: #fff;
+  font-family: monospace;
+}
+
+.loading-content {
+  width: min(90%, 430px);
+}
+
+.loading-logo {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 35px;
+}
+
+.loading-logo span,
+.loading-credit span {
+  color: #01bb88;
+}
+
+.terminal-window {
+  overflow: hidden;
+  border: 1px solid #263a32;
+  border-radius: 12px;
+  background: #0e1511;
+  box-shadow: 0 15px 60px rgba(1, 187, 136, 0.08);
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 16px;
+  background: #151e19;
+  border-bottom: 1px solid #263a32;
+}
+
+.terminal-header p {
+  color: #87968d;
+  font-size: 11px;
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.terminal-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #01bb88;
+}
+
+.terminal-dots span:nth-child(2) {
+  background: #d6a64b;
+}
+
+.terminal-dots span:nth-child(3) {
+  background: #e66b6b;
+}
+
+.terminal-body {
+  min-height: 205px;
+  padding: 22px;
+  font-size: 12px;
+  line-height: 2.3;
+}
+
+.terminal-command {
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.terminal-command span,
+.terminal-check {
+  color: #01bb88;
+}
+
+.terminal-line {
+  color: #82958a;
+}
+
+.terminal-cursor {
+  color: #01bb88;
+  animation: blink 0.8s infinite;
+}
+
+.loading-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #82958a;
+}
+
+.loading-status {
+  color: #01bb88;
+}
+
+.loading-progress {
+  height: 3px;
+  margin-top: 12px;
+  background: #1b2922;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.loading-progress div {
+  height: 100%;
+  background: #01bb88;
+  box-shadow: 0 0 12px #01bb88;
+}
+
+.loading-credit {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 10px;
+  color: #69786f;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .loading-logo {
+    font-size: 27px;
+  }
+
+  .terminal-body {
+    padding: 17px;
+    font-size: 10px;
+  }
+}
