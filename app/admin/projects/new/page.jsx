@@ -4,9 +4,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {FiArrowLeft, FiImage, FiX, FiPlus, FiSave, FiAlertCircle, FiLoader,} from "react-icons/fi";
+import {
+  FiArrowLeft,
+  FiImage,
+  FiX,
+  FiSave,
+  FiAlertCircle,
+  FiLoader,
+} from "react-icons/fi";
 import api from "../../../lib/api";
-
 
 const initialForm = {
   title: "",
@@ -23,7 +29,11 @@ const initialForm = {
 };
 
 function createSlug(value) {
-  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function getErrorMessage(error) {
@@ -34,13 +44,15 @@ function getErrorMessage(error) {
   if (data?.message) return data.message;
 
   if (data && typeof data === "object") {
-    return Object.entries(data).map(([field, messages]) => {
+    return Object.entries(data)
+      .map(([field, messages]) => {
         const message = Array.isArray(messages)
           ? messages.join(", ")
           : String(messages);
 
         return `${field}: ${message}`;
-      }).join(" | ");
+      })
+      .join(" | ");
   }
 
   return error.message || "Something went wrong. Please try again.";
@@ -56,9 +68,9 @@ export default function NewProjectPage() {
   const [loadingTechnologies, setLoadingTechnologies] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
   const [slugEdited, setSlugEdited] = useState(false);
 
+  // Fetch available technologies.
   useEffect(() => {
     let active = true;
 
@@ -76,10 +88,14 @@ export default function NewProjectPage() {
         console.error("Technologies API error:", err);
 
         if (active) {
-          setError("Unable to load technologies. Please refresh the page.");
+          setError(
+            "Unable to load technologies. Please refresh the page."
+          );
         }
       } finally {
-        if (active) setLoadingTechnologies(false);
+        if (active) {
+          setLoadingTechnologies(false);
+        }
       }
     };
 
@@ -90,6 +106,7 @@ export default function NewProjectPage() {
     };
   }, []);
 
+  // Generate image preview.
   useEffect(() => {
     if (!coverImage) {
       setImagePreview("");
@@ -117,7 +134,7 @@ export default function NewProjectPage() {
     }));
   };
 
-
+  // Select or deselect technologies.
   const toggleTechnology = (technologyId) => {
     const id = String(technologyId);
 
@@ -134,6 +151,7 @@ export default function NewProjectPage() {
     });
   };
 
+  // Validate selected cover image.
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -153,9 +171,9 @@ export default function NewProjectPage() {
     setCoverImage(null);
   };
 
+  // Submit project.
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     setError("");
 
     if (!form.title.trim()) {
@@ -197,24 +215,32 @@ export default function NewProjectPage() {
       payload.append("featured", String(form.featured));
       payload.append("status", form.status);
 
-      
-      form.technologies.forEach((technologyId, index) => {
-        payload.append(`technologies[${index}]`, technologyId);
-      });
-
-      // Append the actual browser File object, never its name or preview URL.
-      if (coverImage instanceof File) {
-        payload.append("cover_image", coverImage, coverImage.name);
+      // Append actual image file.
+      if (coverImage) {
+        payload.append("cover_image", coverImage);
       }
 
-      console.log("Selected technology IDs:", form.technologies);
+      // Append selected technology IDs.
+      form.technologies.forEach((technologyId) => {
+        payload.append("technologies", String(technologyId));
+      });
+
+      console.log("Project form data:", {
+        title: form.title,
+        technologies: form.technologies,
+        coverImage: coverImage?.name || null,
+      });
 
       await api.post("/api/admin/projects/", payload);
 
       router.push("/admin/projects");
       router.refresh();
     } catch (err) {
-      console.error("Create project error:", err);
+      console.error(
+        "Create project error:",
+        err.response?.data || err
+      );
+
       setError(getErrorMessage(err));
     } finally {
       setSaving(false);
@@ -225,7 +251,8 @@ export default function NewProjectPage() {
     <div className="mx-auto max-w-275 space-y-8">
       {/* Header */}
       <section>
-        <Link href="/admin/projects"
+        <Link
+          href="/admin/projects"
           className="mb-5 inline-flex items-center gap-2 text-sm text-gray-500 transition hover:text-[#01bb88]"
         >
           <FiArrowLeft size={16} />
@@ -248,9 +275,19 @@ export default function NewProjectPage() {
       {/* Error */}
       {error && (
         <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
-          <FiAlertCircle size={18} className="mt-0.5 shrink-0 text-red-400"/>
+          <FiAlertCircle
+            size={18}
+            className="mt-0.5 shrink-0 text-red-400"
+          />
+
           <p className="text-sm leading-6 text-red-300">{error}</p>
-          <button type="button" onClick={() => setError("")} className="ml-auto text-gray-500 hover:text-white" aria-label="Dismiss error">
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="ml-auto text-gray-500 hover:text-white"
+            aria-label="Dismiss error"
+          >
             <FiX size={17} />
           </button>
         </div>
@@ -275,7 +312,14 @@ export default function NewProjectPage() {
                 Project Title <span className="text-red-400">*</span>
               </label>
 
-              <input type="text" required value={form.title} onChange={(event) =>handleTitleChange(event.target.value)} placeholder="e.g. E-commerce Website"
+              <input
+                type="text"
+                required
+                value={form.title}
+                onChange={(event) =>
+                  handleTitleChange(event.target.value)
+                }
+                placeholder="e.g. E-commerce Website"
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
             </div>
@@ -285,8 +329,15 @@ export default function NewProjectPage() {
                 Project Slug <span className="text-red-400">*</span>
               </label>
 
-              <input type="text" required value={form.slug}
-                onChange={(event) => {setSlugEdited(true);updateField("slug", createSlug(event.target.value));}} placeholder="e-commerce-website"
+              <input
+                type="text"
+                required
+                value={form.slug}
+                onChange={(event) => {
+                  setSlugEdited(true);
+                  updateField("slug", createSlug(event.target.value));
+                }}
+                placeholder="e-commerce-website"
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
 
@@ -300,7 +351,14 @@ export default function NewProjectPage() {
                 Short Description <span className="text-red-400">*</span>
               </label>
 
-              <textarea required rows={3} value={form.short_description} onChange={(event) =>updateField("short_description", event.target.value)}placeholder="A short summary of this project..."
+              <textarea
+                required
+                rows={3}
+                value={form.short_description}
+                onChange={(event) =>
+                  updateField("short_description", event.target.value)
+                }
+                placeholder="A short summary of this project..."
                 className="w-full resize-y rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
             </div>
@@ -310,7 +368,13 @@ export default function NewProjectPage() {
                 Full Description <span className="text-red-400">*</span>
               </label>
 
-              <textarea required rows={7} value={form.description} onChange={(event) =>updateField("description", event.target.value)}
+              <textarea
+                required
+                rows={7}
+                value={form.description}
+                onChange={(event) =>
+                  updateField("description", event.target.value)
+                }
                 placeholder="Describe the project, its features, technologies, and your contribution..."
                 className="w-full resize-y rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
@@ -336,7 +400,11 @@ export default function NewProjectPage() {
                 Category
               </label>
 
-              <select value={form.category} onChange={(event) =>updateField("category", event.target.value)}
+              <select
+                value={form.category}
+                onChange={(event) =>
+                  updateField("category", event.target.value)
+                }
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-gray-300 outline-none focus:border-[#01bb88]/50"
               >
                 <option value="web-development">Web Development</option>
@@ -349,7 +417,11 @@ export default function NewProjectPage() {
                 Project Type
               </label>
 
-              <select value={form.type} onChange={(event) => updateField("type", event.target.value)}
+              <select
+                value={form.type}
+                onChange={(event) =>
+                  updateField("type", event.target.value)
+                }
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-gray-300 outline-none focus:border-[#01bb88]/50"
               >
                 <option value="personal-project">Personal Project</option>
@@ -373,9 +445,16 @@ export default function NewProjectPage() {
 
           {imagePreview ? (
             <div className="relative overflow-hidden rounded-xl border border-white/10">
-              <img src={imagePreview} alt="Project cover preview" className="max-h-87.5 w-full object-cover" />
+              <img
+                src={imagePreview}
+                alt="Project cover preview"
+                className="max-h-87.5 w-full object-cover"
+              />
 
-              <button type="button" onClick={removeImage} aria-label="Remove cover image"
+              <button
+                type="button"
+                onClick={removeImage}
+                aria-label="Remove cover image"
                 className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-red-500"
               >
                 <FiX size={18} />
@@ -395,7 +474,12 @@ export default function NewProjectPage() {
                 Select an image from your device
               </span>
 
-              <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+              />
             </label>
           )}
 
@@ -426,16 +510,27 @@ export default function NewProjectPage() {
           ) : technologies.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {technologies.map((technology) => {
-                const selected = form.technologies.map(String).includes(String(technology.id));
+                const selected = form.technologies
+                  .map(String)
+                  .includes(String(technology.id));
 
                 return (
-                  <label key={technology.id}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${selected
+                  <label
+                    key={technology.id}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                      selected
                         ? "border-[#01bb88]/40 bg-[#01bb88]/[0.07]"
                         : "border-white/[0.07] bg-[#0c120f] hover:border-white/20"
                     }`}
                   >
-                    <input type="checkbox" checked={selected} onChange={() => toggleTechnology(technology.id)} className="h-4 w-4 accent-[#01bb88]" />
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() =>
+                        toggleTechnology(technology.id)
+                      }
+                      className="h-4 w-4 accent-[#01bb88]"
+                    />
 
                     <span className="text-sm text-gray-300">
                       {technology.name}
@@ -474,7 +569,13 @@ export default function NewProjectPage() {
                 Live Project URL
               </label>
 
-              <input type="url" value={form.live_url} onChange={(event) => updateField("live_url", event.target.value)} placeholder="https://example.com"
+              <input
+                type="url"
+                value={form.live_url}
+                onChange={(event) =>
+                  updateField("live_url", event.target.value)
+                }
+                placeholder="https://example.com"
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
             </div>
@@ -484,7 +585,13 @@ export default function NewProjectPage() {
                 GitHub Repository URL
               </label>
 
-              <input type="url" value={form.github_url} onChange={(event) => updateField("github_url", event.target.value)} placeholder="https://github.com/username/project"
+              <input
+                type="url"
+                value={form.github_url}
+                onChange={(event) =>
+                  updateField("github_url", event.target.value)
+                }
+                placeholder="https://github.com/username/project"
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-[#01bb88]/50"
               />
             </div>
@@ -505,7 +612,12 @@ export default function NewProjectPage() {
 
           <div className="space-y-5">
             <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={form.featured} onChange={(event) => updateField("featured", event.target.checked)}
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(event) =>
+                  updateField("featured", event.target.checked)
+                }
                 className="mt-1 h-4 w-4 accent-[#01bb88]"
               />
 
@@ -525,7 +637,11 @@ export default function NewProjectPage() {
                 Publication Status
               </label>
 
-              <select value={form.status} onChange={(event) => updateField("status", event.target.value)}
+              <select
+                value={form.status}
+                onChange={(event) =>
+                  updateField("status", event.target.value)
+                }
                 className="w-full rounded-xl border border-white/10 bg-[#0c120f] px-4 py-3 text-sm text-gray-300 outline-none focus:border-[#01bb88]/50 sm:max-w-xs"
               >
                 <option value="draft">Save as Draft</option>
@@ -537,13 +653,16 @@ export default function NewProjectPage() {
 
         {/* Form actions */}
         <div className="flex flex-col-reverse justify-end gap-3 border-t border-white/[0.07] pt-5 sm:flex-row">
-          <Link href="/admin/projects"
+          <Link
+            href="/admin/projects"
             className="rounded-xl border border-white/10 px-5 py-3 text-center text-sm font-medium text-gray-300 transition hover:border-white/20 hover:text-white"
           >
             Cancel
           </Link>
 
-          <button type="submit" disabled={saving || loadingTechnologies}
+          <button
+            type="submit"
+            disabled={saving || loadingTechnologies}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#01bb88] px-6 py-3 text-sm font-semibold text-[#06120d] transition hover:bg-[#00a979] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
