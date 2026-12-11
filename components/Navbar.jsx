@@ -252,9 +252,9 @@ export default function Navbar() {
         >
           {link.name}
 
-          <span className="text-xs text-[#626B65]">
+          {/* <span className="text-xs text-[#626B65]">
             {String(index + 1).padStart(2, '0')}
-          </span>
+          </span> */}
         </motion.a>
       );
     }
