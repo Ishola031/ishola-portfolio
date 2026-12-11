@@ -235,11 +235,8 @@ export default function EditProjectPage() {
        * a single string in this serializer setup. Indexed HTML-list keys
        * are parsed as a list for PrimaryKeyRelatedField(many=True).
        */
-      form.technologies.forEach((technologyId, index) => {
-        formData.append(
-          `technologies[${index}]`,
-          String(technologyId)
-        );
+      form.technologies.forEach((technologyId) => {
+        formData.append("technologies", String(technologyId));
       });
 
       if (coverImage instanceof File) {
