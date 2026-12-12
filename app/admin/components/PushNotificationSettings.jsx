@@ -45,6 +45,7 @@ export default function PushNotificationSettings() {
         checkSubscription();
     }, []);
 
+    
     const enableNotifications = async () => {
         setLoading(true);
         setError("");
@@ -52,16 +53,18 @@ export default function PushNotificationSettings() {
 
         try {
             const permission = await Notification.requestPermission();
+
             if (permission !== "granted") {
-                throw new Error("Notification permission was not granted. Allow notifications in your browser settings.");
+                throw new Error(
+                    "Notification permission was not granted. Allow notifications in your browser settings."
+                );
             }
 
-            const registration =
-                await navigator.serviceWorker.register("/service-worker.js");
-
-            const { data } = await api.get(
-                "/api/notifications/public-key/"
+            const registration = await navigator.serviceWorker.register(
+                "/service-worker.js"
             );
+
+            const { data } = await api.get("/api/notifications/public-key/");
 
             if (!data.public_key) {
                 throw new Error("VAPID public key is missing.");
@@ -69,21 +72,31 @@ export default function PushNotificationSettings() {
 
             let subscription = await registration.pushManager.getSubscription();
 
-            if (!subscription) {
-                subscription = await registration.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: urlBase64ToUint8Array(
-                        data.public_key
-                    ),
-                });
+            if (subscription) {
+                // Remove the old subscription so it can be recreated
+                // using the current VAPID public key.
+                await subscription.unsubscribe();
+                subscription = null;
             }
 
-            await api.post("/api/notifications/subscribe/", subscription.toJSON());
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(data.public_key),
+            });
+
+            const subscriptionData = subscription.toJSON();
+
+            await api.post(
+                "/api/notifications/subscribe/",
+                subscriptionData
+            );
 
             setEnabled(true);
             setMessage("Push notifications have been enabled successfully.");
+
         } catch (err) {
-            // console.error("Enable push error:", err);
+            console.error("Enable push error:", err);
+
             setError(
                 err.response?.data?.detail ||
                 err.message ||
@@ -93,6 +106,7 @@ export default function PushNotificationSettings() {
             setLoading(false);
         }
     };
+
 
     const disableNotifications = async () => {
         setLoading(true);
