@@ -1,4 +1,3 @@
-
 'use client';
 
 import { motion } from 'framer-motion';
@@ -42,41 +41,46 @@ const socials = [
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
+  // Find section by ID
+  const getVisibleSection = (id) => {
+    if (typeof document === 'undefined') return null;
+
+    const section = document.getElementById(id);
+
+    if (!section || section.getBoundingClientRect().height <= 0) {
+      return null;
+    }
+
+    return section;
+  };
+
   // Same navigation method used in Navbar
   const handleNavigation = (event, id) => {
     event.preventDefault();
 
-    const section = document.querySelector(
-      `main section[id="${id}"]`
-    );
+    const section = getVisibleSection(id);
 
-    if (!section) return;
+    if (!section) {
+      console.error(`Section with ID "${id}" was not found.`);
+      return;
+    }
 
     section.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
 
+    // Update URL without triggering native anchor navigation
     window.history.replaceState(null, '', `#${id}`);
   };
 
-  const handleBackToTop = () => {
-    const section = document.querySelector(
-      'main section[id="home"]'
-    );
-
-    if (!section) return;
-
-    section.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-
-    window.history.replaceState(null, '', '#home');
+  // Back to top
+  const handleBackToTop = (event) => {
+    handleNavigation(event, 'home');
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/8 bg-[#070A08] px-6 pb-8 pt-20 text-white md:px-12 lg:px-20">
+    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#070A08] px-6 pb-8 pt-20 text-white md:px-12 lg:px-20">
 
       <div className="mx-auto max-w-7xl">
 
@@ -84,8 +88,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-14 pb-16 md:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.8fr] lg:gap-20">
 
           {/* Brand */}
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-            <a href="#home" onClick={(event) => handleNavigation(event, 'home')}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <a
+              href="#home"
+              onClick={(event) => handleNavigation(event, 'home')}
               className="inline-block text-3xl font-bold tracking-tighter"
             >
               ishola<span className="text-[#01bb88]">.</span>
@@ -97,12 +108,17 @@ export default function Footer() {
               technology and thoughtful design.
             </p>
 
-            <a href="#contact" onClick={(event) => handleNavigation(event, 'contact')}
+            <a
+              href="#contact"
+              onClick={(event) => handleNavigation(event, 'contact')}
               className="group mt-8 inline-flex items-center gap-2 text-sm font-medium text-[#01bb88] transition-colors hover:text-white"
             >
               Let's build something together
 
-              <FiArrowUpRight size={17} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"/>
+              <FiArrowUpRight
+                size={17}
+                className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
             </a>
           </motion.div>
 
@@ -120,7 +136,7 @@ export default function Footer() {
                     onClick={(event) =>
                       handleNavigation(event, item.id)
                     }
-                    className="text-sm text-[#89918C] transition-colors hover:text-[#01bb88]"
+                    className="text-sm text-[#89918C] transition-colors duration-300 hover:text-[#01bb88]"
                   >
                     {item.label}
                   </a>
@@ -144,12 +160,10 @@ export default function Footer() {
                     key={social.label}
                     href={social.href}
                     target={
-                      social.label === 'Email'
-                        ? undefined
-                        : '_blank'
+                      social.label === 'Email' ? undefined : '_blank'
                     }
                     rel="noopener noreferrer"
-                    className="group flex w-fit items-center gap-3 text-sm text-[#89918C] transition-colors hover:text-[#01bb88]"
+                    className="group flex w-fit items-center gap-3 text-sm text-[#89918C] transition-colors duration-300 hover:text-[#01bb88]"
                   >
                     <Icon size={17} />
 
@@ -167,7 +181,7 @@ export default function Footer() {
         </div>
 
         {/* Large Brand Text */}
-        {/* <div className="overflow-hidden border-b border-white/8 pb-8">
+        {/* <div className="overflow-hidden border-b border-white/[0.08] pb-8">
           <p className="select-none text-center text-[16vw] font-bold leading-[0.85] tracking-[-0.09em] text-white/[0.035] md:text-[13vw]">
             ISHOLA.
           </p>
